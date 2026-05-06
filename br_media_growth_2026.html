@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BR Media · Growth Dashboard 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0d0d0d;
+    --white: #f5f4f0;
+    --cream: #ede9e1;
+    --accent: #c8ff00;
+    --accent-dim: #a8d600;
+    --muted: #6b6b6b;
+    --border: rgba(255,255,255,0.08);
+    --card-bg: rgba(255,255,255,0.04);
+    --card-hover: rgba(255,255,255,0.07);
+    --red: #ff4d4d;
+    --orange: #ff9500;
+    --green: #4cd964;
+    --blue: #4a9eff;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── LAYOUT ── */
+  .page { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .header-left {}
+  .logo-tag {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-tag::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+  h1 span { color: var(--accent); }
+  .header-meta {
+    text-align: right;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .header-meta strong { color: var(--white); font-weight: 500; }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── BIG NUMBERS GRID ── */
+  .bignums {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .bignum-card {
+    background: var(--black);
+    padding: 28px 24px;
+    transition: background 0.2s;
+  }
+  .bignum-card:hover { background: var(--card-hover); }
+  .bignum-card:first-child { background: #111; }
+  .bn-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .bn-value {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  .bn-value.accent { color: var(--accent); }
+  .bn-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .bn-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .badge-ok     { background: rgba(76,217,100,0.12); color: var(--green); }
+  .badge-warn   { background: rgba(255,149,0,0.12);  color: var(--orange); }
+  .badge-danger { background: rgba(255,77,77,0.12);  color: var(--red); }
+  .badge-info   { background: rgba(74,158,255,0.12); color: var(--blue); }
+
+  /* ── YTD CARDS ── */
+  .ytd-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .ytd-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .ytd-card:hover { border-color: rgba(255,255,255,0.15); background: var(--card-hover); }
+  .ytd-title { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .ytd-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .ytd-row span:last-child { font-weight: 500; }
+  .ytd-bar-wrap { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; margin: 10px 0 12px; }
+  .ytd-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+  .ytd-pct { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .ytd-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── TWO COL LAYOUT ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 48px; }
+
+  /* ── CHART CARDS ── */
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+  .chart-card:hover { border-color: rgba(255,255,255,0.12); }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .chart-sub { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ── LEGEND ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── TABLES ── */
+  .data-table {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+  .data-table-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table-header h3 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .data-table-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 24px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th.r { text-align: right; }
+  tbody td {
+    padding: 13px 24px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+  tbody td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--card-hover); }
+  tfoot td {
+    padding: 13px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    border-top: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tfoot td.r { text-align: right; }
+
+  /* ── STATUS PILLS ── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pill-ok     { background: rgba(76,217,100,0.12); color: var(--green); }
+  .pill-warn   { background: rgba(255,149,0,0.12);  color: var(--orange); }
+  .pill-danger { background: rgba(255,77,77,0.12);  color: var(--red); }
+  .pill-eval   { background: rgba(74,158,255,0.12); color: var(--blue); }
+  .pill-no     { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+  /* ── PROGRESS BARS (inline) ── */
+  .prog-wrap { display: flex; align-items: center; gap: 10px; }
+  .prog-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 2px; }
+  .prog-pct { font-size: 12px; font-weight: 500; min-width: 36px; text-align: right; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* ── NOTE ── */
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    border-left: 2px solid rgba(200,255,0,0.3);
+    padding-left: 12px;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  /* ── CHAT SECTION ── */
+  #chat-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    margin-top: 64px;
+  }
+  .chat-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(200,255,0,0.03);
+  }
+  .chat-header-left { display: flex; align-items: center; gap: 14px; }
+  .chat-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .chat-header h2 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .chat-header p { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .chat-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green); }
+  .chat-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+
+  .chat-suggestions {
+    padding: 16px 32px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sugg-btn {
+    font-family: var(--font-body);
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .sugg-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,255,0,0.05); }
+
+  .chat-messages {
+    min-height: 320px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+  }
+  .chat-msg { display: flex; gap: 12px; align-items: flex-start; animation: fadeUp 0.3s ease; }
+  .chat-msg.user { flex-direction: row-reverse; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+    font-family: var(--font-display);
+  }
+  .msg-avatar.ai { background: var(--accent); color: var(--black); }
+  .msg-avatar.user { background: rgba(255,255,255,0.1); color: var(--white); }
+
+  .msg-bubble {
+    max-width: 72%;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--white);
+  }
+  .chat-msg.user .msg-bubble {
+    background: rgba(200,255,0,0.08);
+    border-color: rgba(200,255,0,0.2);
+    color: var(--white);
+  }
+
+  .chat-typing-indicator {
+    display: none;
+    padding: 0 32px 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .chat-typing-indicator.active { display: block; }
+  .dots { display: inline-flex; gap: 3px; }
+  .dots span { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); animation: dotPulse 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotPulse { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+  .chat-input-area {
+    padding: 16px 32px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--white);
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+    min-height: 48px;
+    max-height: 140px;
+  }
+  .chat-input::placeholder { color: var(--muted); }
+  .chat-input:focus { border-color: rgba(200,255,0,0.4); }
+  .chat-send-btn {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--accent);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .chat-send-btn:hover { background: var(--accent-dim); transform: scale(1.05); }
+  .chat-send-btn:active { transform: scale(0.95); }
+  .chat-send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .chat-send-btn svg { width: 18px; height: 18px; fill: var(--black); }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer strong { color: var(--white); font-weight: 500; }
+
+  /* ── ANIMATIONS ── */
+  .fade-in { animation: fadeIn 0.6s ease both; }
+  .fade-in-up { animation: fadeInUp 0.6s ease both; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .page { padding: 0 20px 60px; }
+    header { flex-direction: column; align-items: flex-start; }
+    .header-meta { text-align: left; }
+    .bignums { grid-template-columns: 1fr 1fr; }
+    .ytd-grid { grid-template-columns: 1fr; }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .chat-messages { padding: 16px 20px; }
+    .chat-suggestions, .chat-input-area, .chat-header { padding-left: 20px; padding-right: 20px; }
+    .msg-bubble { max-width: 85%; }
+    table { font-size: 12px; }
+    thead th, tbody td, tfoot td { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="fade-in">
+    <div class="header-left">
+      <div class="logo-tag">BR Media Group · Publicis</div>
+      <h1>Growth<br><span>2026</span></h1>
+    </div>
+    <div class="header-meta">
+      <strong>Dashboard de Resultados</strong><br>
+      Projetos · Produtos · Parcerias<br>
+      Atualizado em 06 mai 2026
+    </div>
+  </header>
+
+  <!-- BIG NUMBERS -->
+  <div class="section-label fade-in-up">Visão geral</div>
+  <div class="bignums fade-in-up delay-1">
+    <div class="bignum-card">
+      <div class="bn-label">Receita Total YTD</div>
+      <div class="bn-value accent">R$ 22,2M</div>
+      <div class="bn-sub">de R$ 115M de meta anual</div>
+      <span class="bn-badge badge-warn">19,3% da meta</span>
+      <div style="margin-top: 16px; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow:hidden;">
+        <div style="height:100%; width:19.3%; background: var(--accent); border-radius:2px;"></div>
+      </div>
+    </div>
+    <div class="bignum-card">
+      <div class="bn-label">Projetos Proprietários</div>
+      <div class="bn-value">R$ 1,32M</div>
+      <div class="bn-sub">Meta: R$ 40M · Pipe: R$ 60,7M</div>
+      <span class="bn-badge badge-danger">3,3% da meta</span>
+    </div>
+    <div class="bignum-card">
+      <div class="bn-label">Produtos (MIS + Creator 360°)</div>
+      <div class="bn-value">R$ 14,76M</div>
+      <div class="bn-sub">Meta: R$ 52M (R$32M + R$20M)</div>
+      <span class="bn-badge badge-warn">28,4% da meta</span>
+    </div>
+    <div class="bignum-card">
+      <div class="bn-label">Parcerias de Mídia</div>
+      <div class="bn-value">R$ 6,13M</div>
+      <div class="bn-sub">Meta: R$ 23M · TikTok + Google</div>
+      <span class="bn-badge badge-warn">26,7% da meta</span>
+    </div>
+  </div>
+
+  <!-- YTD ATINGIMENTO -->
+  <div class="section-label fade-in-up delay-2">Atingimento YTD · Jan–Abr vs. meta proporcional (4 meses)</div>
+  <div class="ytd-grid fade-in-up delay-2">
+    <div class="ytd-card">
+      <div class="ytd-title">Produtos · MIS + Creator 360°</div>
+      <div class="ytd-row"><span style="color:var(--muted)">Realizado</span><span>R$ 15,9M</span></div>
+      <div class="ytd-row"><span style="color:var(--muted)">Meta YTD</span><span>R$ 17,3M</span></div>
+      <div class="ytd-bar-wrap"><div class="ytd-bar-fill" style="width:91.7%; background: var(--blue);"></div></div>
+      <div class="ytd-pct" style="color:var(--orange)">91,7%</div>
+      <div class="ytd-note">R$ 1,4M abaixo do YTD esperado</div>
+    </div>
+    <div class="ytd-card">
+      <div class="ytd-title">Parcerias de Mídia</div>
+      <div class="ytd-row"><span style="color:var(--muted)">Realizado</span><span>R$ 6,13M</span></div>
+      <div class="ytd-row"><span style="color:var(--muted)">Meta YTD</span><span>R$ 7,67M</span></div>
+      <div class="ytd-bar-wrap"><div class="ytd-bar-fill" style="width:80%; background: var(--orange);"></div></div>
+      <div class="ytd-pct" style="color:var(--orange)">80,0%</div>
+      <div class="ytd-note">R$ 1,53M abaixo do YTD esperado</div>
+    </div>
+    <div class="ytd-card">
+      <div class="ytd-title">Projetos Proprietários</div>
+      <div class="ytd-row"><span style="color:var(--muted)">Realizado</span><span>R$ 1,32M</span></div>
+      <div class="ytd-row"><span style="color:var(--muted)">Meta YTD</span><span>R$ 13,3M</span></div>
+      <div class="ytd-bar-wrap"><div class="ytd-bar-fill" style="width:9.9%; background: var(--red);"></div></div>
+      <div class="ytd-pct" style="color:var(--red)">9,9%</div>
+      <div class="ytd-note">R$ 12M abaixo do YTD esperado</div>
+    </div>
+  </div>
+
+  <!-- CONSOLIDADO TABLE -->
+  <div class="section-label">Resumo consolidado</div>
+  <div class="data-table fade-in-up delay-2" style="margin-bottom:48px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Frente</th>
+          <th class="r">Realizado YTD</th>
+          <th class="r">Meta Anual</th>
+          <th class="r">% Anual</th>
+          <th class="r">Meta YTD (4m)</th>
+          <th class="r">% YTD</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Produtos (MIS + Creator 360°)</td>
+          <td class="r">R$ 14,76M</td>
+          <td class="r">R$ 52M</td>
+          <td class="r"><span class="pill pill-warn">28,4%</span></td>
+          <td class="r">R$ 17,33M</td>
+          <td class="r"><span class="pill pill-warn">91,7%</span></td>
+        </tr>
+        <tr>
+          <td>Parcerias de Mídia</td>
+          <td class="r">R$ 6,13M</td>
+          <td class="r">R$ 23M</td>
+          <td class="r"><span class="pill pill-warn">26,7%</span></td>
+          <td class="r">R$ 7,67M</td>
+          <td class="r"><span class="pill pill-warn">80,0%</span></td>
+        </tr>
+        <tr>
+          <td>Projetos Proprietários</td>
+          <td class="r">R$ 1,32M</td>
+          <td class="r">R$ 40M</td>
+          <td class="r"><span class="pill pill-danger">3,3%</span></td>
+          <td class="r">R$ 13,33M</td>
+          <td class="r"><span class="pill pill-danger">9,9%</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Total</td>
+          <td class="r">R$ 22,21M</td>
+          <td class="r">R$ 115M</td>
+          <td class="r"><span class="pill pill-danger">19,3%</span></td>
+          <td class="r">R$ 38,33M</td>
+          <td class="r"><span class="pill pill-danger">60,9%</span></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div style="padding:16px 24px;">
+      <p class="note">Meta total: R$ 115M = Projetos R$40M + Produtos R$52M (MIS R$32M + Creator 360° R$20M) + Parcerias R$23M. Creator 360° registrado originalmente em Projetos, alocado em Produtos conforme critério da área.</p>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1: EVOLUÇÃO MENSAL + META -->
+  <div class="section-label">Evolução mensal</div>
+  <div class="two-col fade-in-up delay-3">
+    <div class="chart-card">
+      <div class="chart-title">Receita mensal empilhada</div>
+      <div class="chart-sub">Todas as frentes · Jan–Mai 2026</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div>Produtos MIS</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#185FA5"></div>Creator 360°</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Parcerias</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div>Projetos</div>
+      </div>
+      <div class="chart-wrap" style="height:240px;">
+        <canvas id="chart-mensal" role="img" aria-label="Receita mensal empilhada Jan–Mai 2026">Receita empilhada mensal.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Realizado vs. meta anual</div>
+      <div class="chart-sub">Por frente de negócio</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#c8ff00"></div>Realizado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.15)"></div>Meta</div>
+      </div>
+      <div class="chart-wrap" style="height:240px;">
+        <canvas id="chart-vs-meta" role="img" aria-label="Realizado vs meta por frente">Realizado vs meta.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PRODUTOS -->
+  <div class="section-label">Produtos · MIS + Creator 360°</div>
+  <div class="two-col fade-in-up">
+    <div class="chart-card">
+      <div class="chart-title">Faturamento mensal vs. meta</div>
+      <div class="chart-sub">Linha tracejada = meta mensal de R$ 4,33M · Abr* inclui Creator 360°</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div>MIS</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#185FA5"></div>Creator 360°</div>
+        <div class="legend-item" style="gap:6px"><div style="width:16px;height:2px;background:#c8ff00;border-top:1px dashed #c8ff00;margin-top:3px"></div>Meta mensal</div>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="chart-prod" role="img" aria-label="Produtos mensais com meta">Produtos mensais.</canvas>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="chart-card" style="flex:1;">
+        <div class="chart-title">Breakdown por produto</div>
+        <div class="chart-sub">Receita vs. meta anual</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>BuzzBuilders</span><span style="color:var(--green);font-weight:500">R$7,78M · 129,6%</span></div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Massive Trial</span><span style="color:var(--orange);font-weight:500">R$5,62M · 93,6%</span></div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:93.6%;background:var(--orange)"></div></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>My Creators (MIS)</span><span style="color:var(--muted);font-weight:500">R$3,57M</span></div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--blue)"></div></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Creator 360°</span><span style="color:var(--red);font-weight:500">R$843K · 4,2%</span></div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:4.2%;background:var(--red)"></div></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Parceria TTCX + Google</span><span style="color:var(--muted);font-weight:500">R$527K</span></div>
+            <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:20%;background:rgba(255,255,255,0.25)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATOR 360 PIPE TABLE -->
+  <div class="data-table">
+    <div class="data-table-header">
+      <h3>Creator 360° · Pipeline detalhado</h3>
+      <p>Vendido R$843K · Em avaliação R$2,07M · Meta R$20M</p>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Marca</th><th>Diretoria</th><th>Executivo</th><th class="r">Valor</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Sams Club</td><td>Karina Olaia</td><td>Soraya Sobral</td><td class="r">R$ 452,9K</td><td><span class="pill pill-ok">Aprovado</span></td></tr>
+        <tr><td>Visa</td><td>André Hosoume</td><td>André Hosoume</td><td class="r">R$ 200K</td><td><span class="pill pill-ok">Aprovado</span></td></tr>
+        <tr><td>Assai</td><td>Karina Olaia</td><td>Soraya Sobral</td><td class="r">R$ 160K</td><td><span class="pill pill-ok">Aprovado</span></td></tr>
+        <tr><td>99 Food</td><td>André Hosoume</td><td>Ramon Benardes</td><td class="r">R$ 30K</td><td><span class="pill pill-ok">Aprovado</span></td></tr>
+        <tr><td>Batavo</td><td>Paulo Fabricio</td><td>Lucas Delmanto</td><td class="r">R$ 525K</td><td><span class="pill pill-eval">50% — Em Avaliação</span></td></tr>
+        <tr><td>Unimed</td><td>Paulo Fabricio</td><td>Lucas Delmanto</td><td class="r">R$ 500K</td><td><span class="pill pill-eval">50% — Em Avaliação</span></td></tr>
+        <tr><td>Samsung</td><td>Karina Olaia</td><td>Renata Nacarato</td><td class="r">R$ 590K</td><td><span class="pill pill-eval">50% — Concorrência</span></td></tr>
+        <tr><td>Carrefour</td><td>Karina Olaia</td><td>Soraya Sobral</td><td class="r">R$ 160K</td><td><span class="pill pill-eval">50% — Em Avaliação</span></td></tr>
+        <tr><td>General Mills</td><td>André Hosoume</td><td>André Hosoume</td><td class="r">R$ 300K</td><td><span class="pill pill-warn">75% — Quente</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PROJETOS PROPRIETÁRIOS -->
+  <div class="section-label">Projetos Proprietários</div>
+  <div class="data-table fade-in-up" style="margin-bottom:32px;">
+    <div class="data-table-header">
+      <h3>Pipeline de projetos 2026</h3>
+      <p>Receita fechada R$1,32M · Meta R$40M · Pipe working R$60,7M</p>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Projeto</th><th>Lançamento</th><th>Clientes</th><th class="r">Fechado</th><th class="r">Potencial</th><th class="r">Working</th><th>Situação</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Copa do Mundo</strong></td><td>24/02</td><td>34</td><td class="r">R$ 1,07M</td><td class="r">R$ 102M</td><td class="r">R$ 48M</td><td><span class="pill pill-warn">Em andamento</span></td></tr>
+        <tr><td>Lolla</td><td>20/01</td><td>26</td><td class="r">—</td><td class="r">R$ 41,7M</td><td class="r">R$ 8M</td><td><span class="pill pill-no">Sem fechamento</span></td></tr>
+        <tr><td>Projeto Mães</td><td>02/03</td><td>22</td><td class="r">—</td><td class="r">R$ 28,6M</td><td class="r">R$ 6,5M</td><td><span class="pill pill-no">Sem fechamento</span></td></tr>
+        <tr><td>Camarote Shows ao Vivo</td><td>02/04</td><td>19</td><td class="r">—</td><td class="r">R$ 9,88M</td><td class="r">—</td><td><span class="pill pill-no">Sem fechamento</span></td></tr>
+        <tr><td>Projeto Namorados</td><td>24/03</td><td>11</td><td class="r">—</td><td class="r">R$ 5,5M</td><td class="r">R$ 1,5M</td><td><span class="pill pill-no">Sem fechamento</span></td></tr>
+        <tr><td>CarnaTalks</td><td>23/01</td><td>4</td><td class="r">—</td><td class="r">R$ 3,6M</td><td class="r">R$ 3,6M</td><td><span class="pill pill-no">Sem fechamento</span></td></tr>
+        <tr><td>Menzinho Cup</td><td>13/02</td><td>17</td><td class="r">R$ 250K</td><td class="r">R$ 340K</td><td class="r">R$ 3,2M</td><td><span class="pill pill-ok">1 fechado</span></td></tr>
+        <tr><td>Carnaval de Rua</td><td>21/01</td><td>15</td><td class="r">—</td><td class="r">R$ 5,25M</td><td class="r">—</td><td><span class="pill pill-no">Sem fechamento</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- COPA DO MUNDO DESTAQUE -->
+  <div class="three-col fade-in-up">
+    <div class="chart-card" style="background:rgba(200,255,0,0.03); border-color:rgba(200,255,0,0.15);">
+      <div class="bn-label">Copa do Mundo · Working</div>
+      <div class="bn-value" style="font-size:32px;margin-bottom:8px;">R$ 48M</div>
+      <div class="bn-sub">Maior projeto individual · 34 clientes em pipe</div>
+      <span class="bn-badge badge-info">Taxa apresentação: 47%</span>
+    </div>
+    <div class="chart-card">
+      <div class="bn-label">Copa · Clientes aprovados</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Bradesco</span><span style="color:var(--green)">R$ 870K</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Magalu</span><span style="color:var(--green)">R$ 200K</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Neon</span><span style="color:var(--blue)">Aprovado</span></div>
+        <div style="height:1px;background:var(--border);margin:4px 0;"></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Coca-Cola</span><span style="color:var(--orange)">~R$ 900K</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>iFood</span><span style="color:var(--orange)">50% — quente</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span>BRF</span><span style="color:var(--orange)">50% — avaliação</span></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="bn-label">Status funil Copa</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--muted)">Total em pipe</span><span>34 marcas</span></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:100%;background:rgba(255,255,255,0.2)"></div></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--muted)">Em avaliação</span><span>16 marcas</span></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:47%;background:var(--blue)"></div></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--muted)">Aprovados</span><span>2 marcas</span></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:6%;background:var(--green)"></div></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--muted)">Declinados</span><span>0</span></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:0%;background:var(--red)"></div></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:var(--muted)">Não enviados</span><span>16 marcas</span></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:47%;background:var(--muted)"></div></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PARCERIAS -->
+  <div class="section-label">Parcerias de Mídia</div>
+  <div class="two-col fade-in-up">
+    <div class="chart-card">
+      <div class="chart-title">Faturamento mensal vs. meta</div>
+      <div class="chart-sub">Linha tracejada = meta mensal de R$ 1,92M · Jan–Abr</div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="chart-par" role="img" aria-label="Parcerias mensais com meta">Parcerias mensais.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Mix por plataforma</div>
+      <div class="chart-sub">Receita vs. meta anual por parceiro</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>TikTok</span><span style="font-weight:500">R$5,76M <span style="color:var(--orange)">· 41,2%</span></span></div>
+          <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:41.2%;background:#4a9eff"></div></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Google</span><span style="font-weight:500">R$865K <span style="color:var(--red)">· 12,4%</span></span></div>
+          <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:12.4%;background:var(--red)"></div></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>Unlimitail</span><span style="font-weight:500;color:var(--muted)">R$105K · novo</span></div>
+          <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:5%;background:var(--muted)"></div></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:var(--muted)">Ed. Globo · Meta · Netflix</span><span style="color:var(--muted)">R$ 0</span></div>
+          <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:0%;background:var(--muted)"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARCERIAS CLIENTES TABLE -->
+  <div class="data-table">
+    <div class="data-table-header">
+      <h3>Parcerias · Principais clientes ativos</h3>
+      <p>TikTok (TTCX) e Google · 2026</p>
+    </div>
+    <table>
+      <thead><tr><th>Cliente</th><th>Plataforma</th><th>Comercial</th><th class="r">Valor</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Skol (Ambev)</td><td>TTCX</td><td>Joe Richardson</td><td class="r">R$ 961K</td><td><span class="pill pill-eval">Em andamento</span></td></tr>
+        <tr><td>Heineken</td><td>TTCX</td><td>André Félix</td><td class="r">R$ 120K+</td><td><span class="pill pill-eval">Ongoing</span></td></tr>
+        <tr><td>P&G Downy</td><td>TTCX + Google</td><td>Mariana Gomes</td><td class="r">R$ 80K+</td><td><span class="pill pill-ok">Ativo</span></td></tr>
+        <tr><td>Mondelez (Trident, Club Social)</td><td>TTCX</td><td>Ramon Bernardes</td><td class="r">R$ 120K+</td><td><span class="pill pill-eval">Em andamento</span></td></tr>
+        <tr><td>Magalu</td><td>Google</td><td>Mariana Gomes</td><td class="r">R$ 140K</td><td><span class="pill pill-ok">Finalizado</span></td></tr>
+        <tr><td>Pepsico (Cheetos, Ruffles)</td><td>TTCX</td><td>Mariana Midea</td><td class="r">R$ 80K</td><td><span class="pill pill-ok">Finalizado</span></td></tr>
+        <tr><td>Santander</td><td>Google</td><td>Mariana Gomes</td><td class="r">R$ 300K</td><td><span class="pill pill-warn">Enviado comercial</span></td></tr>
+        <tr><td>Pantene (P&G)</td><td>Google</td><td>Mariana Gomes</td><td class="r">R$ 300K</td><td><span class="pill pill-warn">Enviado comercial</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat-section">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-icon">⚡</div>
+        <div>
+          <h2>Assistente de Análise</h2>
+          <p>Pergunte qualquer coisa sobre os resultados de Growth 2026</p>
+        </div>
+      </div>
+      <div class="chat-status">Online</div>
+    </div>
+
+    <div class="chat-suggestions">
+      <button class="sugg-btn" onclick="askSugg('Qual frente está mais crítica e por quê?')">Frente mais crítica?</button>
+      <button class="sugg-btn" onclick="askSugg('Como está o pipeline de Copa do Mundo e quais marcas têm maior chance de fechar?')">Pipeline Copa</button>
+      <button class="sugg-btn" onclick="askSugg('Quais produtos estão acima da meta e quais precisam de atenção?')">Status produtos</button>
+      <button class="sugg-btn" onclick="askSugg('Quais são os maiores riscos de não atingir a meta de R$115M em 2026?')">Maiores riscos</button>
+      <button class="sugg-btn" onclick="askSugg('Faça uma previsão de receita para o segundo semestre considerando Copa do Mundo e sazonalidades.')">Previsão 2S</button>
+      <button class="sugg-btn" onclick="askSugg('Como está o Creator 360 e o que falta para acelerar as vendas?')">Creator 360°</button>
+      <button class="sugg-btn" onclick="askSugg('Por que o Google Parcerias está tão atrás da meta?')">Google Parcerias</button>
+      <button class="sugg-btn" onclick="askSugg('Quais ações prioritárias você recomenda para o time de Growth agora?')">Prioridades agora</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg">
+        <div class="msg-avatar ai">AI</div>
+        <div class="msg-bubble">Olá, time de Growth! 👋 Estou aqui para ajudar com análises dos resultados de 2026. Temos R$22,2M realizados de R$115M de meta (19,3%). Produtos MIS está sendo o destaque positivo, mas Projetos e Google Parcerias precisam de atenção. Pode me perguntar qualquer coisa — pipeline, metas, clientes, estratégia.</div>
+      </div>
+    </div>
+    <div class="chat-typing-indicator" id="chat-typing">
+      <div class="dots"><span></span><span></span><span></span></div>
+      &nbsp; Analisando os dados...
+    </div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chat-input" placeholder="Pergunte sobre resultados, pipeline, metas ou estratégia..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="chat-send-btn" id="chat-send-btn" onclick="sendMsg()" title="Enviar">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div><strong>BR Media Group · Publicis Groupe</strong> — Confidencial</div>
+    <div>Growth Dashboard 2026 · Atualizado 06 mai 2026</div>
+  </footer>
+
+</div>
+
+<script>
+// ── DATA ──
+const MESES = ['Jan','Fev','Mar','Abr','Mai'];
+const C = { blue:'#4a9eff', accent:'#c8ff00', green:'#4cd964', orange:'#ff9500', red:'#ff4d4d', muted:'rgba(255,255,255,0.2)', grid:'rgba(255,255,255,0.06)' };
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { color: '#6b6b6b', font: { size: 11, family: 'DM Sans' } }, border: { color: 'rgba(255,255,255,0.08)' } },
+    y: { grid: { color: C.grid }, ticks: { color: '#6b6b6b', font: { size: 11, family: 'DM Sans' }, callback: v => fmt(v) }, border: { display: false } }
+  }
+};
+
+function fmt(n) {
+  if (Math.abs(n) >= 1e6) return 'R$' + (n/1e6).toFixed(1) + 'M';
+  if (Math.abs(n) >= 1e3) return 'R$' + Math.round(n/1e3) + 'K';
+  return 'R$' + Math.round(n);
+}
+
+// Chart 1: Mensal empilhado
+new Chart(document.getElementById('chart-mensal'), {
+  type: 'bar',
+  data: {
+    labels: MESES,
+    datasets: [
+      { label: 'Produtos MIS', data: [4864249,4855520,1996901,3336236,137252], backgroundColor: C.blue, stack: 'a' },
+      { label: 'Creator 360°', data: [0,0,0,842900,0], backgroundColor: '#185FA5', stack: 'a' },
+      { label: 'Parcerias', data: [1351468,2093500,1638000,1051250,0], backgroundColor: '#1D9E75', stack: 'a' },
+      { label: 'Projetos', data: [0,0,250000,1070000,0], backgroundColor: '#D85A30', stack: 'a' }
+    ]
+  },
+  options: { ...chartDefaults, scales: { ...chartDefaults.scales, x: { ...chartDefaults.scales.x, stacked: true }, y: { ...chartDefaults.scales.y, stacked: true } } }
+});
+
+// Chart 2: vs Meta
+new Chart(document.getElementById('chart-vs-meta'), {
+  type: 'bar',
+  data: {
+    labels: ['Produtos\n(MIS+C360°)', 'Parcerias', 'Projetos'],
+    datasets: [
+      { label: 'Realizado', data: [14760753, 6134218, 1320000], backgroundColor: C.accent, borderRadius: 4 },
+      { label: 'Meta', data: [52000000, 23000000, 40000000], backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 4 }
+    ]
+  },
+  options: chartDefaults
+});
+
+// Chart 3: Produtos mensal
+new Chart(document.getElementById('chart-prod'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Fev','Mar','Abr*','Mai'],
+    datasets: [
+      { label: 'MIS', data: [4864249,4855520,1996901,3336236,137252], backgroundColor: C.blue, stack: 'a', borderRadius: 3 },
+      { label: 'Creator 360°', data: [0,0,0,842900,0], backgroundColor: '#185FA5', stack: 'a' },
+      { label: 'Meta mensal', data: [4333333,4333333,4333333,4333333,4333333], type: 'line', borderColor: C.accent, borderDash: [5,4], borderWidth: 1.5, pointRadius: 3, pointBackgroundColor: C.accent, fill: false, tension: 0 }
+    ]
+  },
+  options: { ...chartDefaults, scales: { ...chartDefaults.scales, x: { ...chartDefaults.scales.x, stacked: true }, y: { ...chartDefaults.scales.y, stacked: true } } }
+});
+
+// Chart 4: Parcerias mensal
+new Chart(document.getElementById('chart-par'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Fev','Mar','Abr'],
+    datasets: [
+      { label: 'Faturado', data: [1351468,2093500,1638000,1051250], backgroundColor: '#1D9E75', borderRadius: 3 },
+      { label: 'Meta mensal', data: [1916667,1916667,1916667,1916667], type: 'line', borderColor: C.accent, borderDash: [5,4], borderWidth: 1.5, pointRadius: 3, pointBackgroundColor: C.accent, fill: false, tension: 0 }
+    ]
+  },
+  options: chartDefaults
+});
+
+// ── CHAT ──
+const CONTEXT = `Você é um assistente analítico especialista em performance comercial da BR Media Group (Publicis Groupe), criado para apoiar o time de Growth.
+
+DADOS FINAIS — 06/05/2026:
+
+ESTRUTURA DE METAS:
+- Projetos Proprietários: R$ 40M
+- Produtos (MIS R$32M + Creator 360° R$20M): R$ 52M
+- Parcerias de Mídia: R$ 23M
+- META TOTAL: R$ 115M
+
+CONSOLIDADO YTD:
+- Receita: R$ 22,21M | % meta anual: 19,3%
+- Meta YTD (Jan–Abr, 4/12): R$ 38,33M | % YTD: 60,9%
+
+PRODUTOS (MIS + Creator 360°) — meta R$52M:
+- Realizado: R$ 14,76M | % anual: 28,4% | % YTD: 91,7%
+- BuzzBuilders: R$ 7,78M vs R$6M → 129,6% (acima da meta anual!)
+- Massive Trial: R$ 5,62M vs R$6M → 93,6%
+- My Creators (MIS): R$ 3,57M
+- Creator 360°: R$ 843K vs R$20M → 4,2% — muito atrás; aprovados: Visa R$200K, Sams R$452,9K, Assai R$160K, 99Food R$30K; pipe: General Mills R$300K (75% quente), Batavo R$525K, Unimed R$500K, Samsung R$590K, Carrefour R$160K
+- Mensal: Jan R$4,86M, Fev R$4,86M, Mar R$2M (queda pós-Carnaval), Abr R$4,18M (incl. C360°), Mai R$137K (parcial)
+
+PROJETOS PROPRIETÁRIOS — meta R$40M:
+- Realizado: R$ 1,32M | % anual: 3,3% | % YTD: 9,9% — situação crítica
+- Fechados: Menzinho Cup R$250K, Copa/Bradesco R$870K, Copa/Magalu R$200K
+- Pipe working: R$ 60,7M
+- Copa do Mundo: maior projeto (R$48M working, 34 clientes, apenas 2 aprovados, 16 em avaliação, 16 não enviados); clientes quentes: Coca-Cola ~R$900K, iFood, BRF, Neon (aprovado); taxa apresentação 47%
+- Lolla: 26 clientes, sem fechamentos
+- Projeto Mães: 22 clientes, sem fechamentos, liberado 02/03
+
+PARCERIAS — meta R$23M:
+- Realizado: R$ 6,13M | % anual: 26,7% | % YTD: 80,0%
+- TikTok: R$ 5,76M vs R$14M → 41,2%; principais: Skol/Ambev R$961K, Heineken R$120K+, P&G Downy, Mondelez (Trident, Club Social)
+- Google: R$ 865K vs R$7M → 12,4% — crítico; novos em pipeline: Santander R$300K e Pantene R$300K (enviados ao comercial)
+- Unlimitail: R$ 105K (novo parceiro, 3 clientes: Kenvue, Jim Beam, Pepsico)
+- Ed. Globo, Meta, Netflix: R$ 0
+
+CONTEXTO: A Copa do Mundo começa em Jun/2026, o que deve acelerar fechamentos de projetos no 2S. O Creator 360° tem um pipe de R$2,07M adicional em avaliação. Google Parcerias precisa de ação urgente para atingir R$7M de meta.
+
+Responda em português, de forma direta e objetiva, com dados precisos. Tom consultivo e analítico, como um estrategista de negócios. Forneça insights acionáveis quando apropriado.`;
+
+let chatHistory = [];
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  input.style.height = 'auto';
+  appendMsg('user', msg);
+  chatHistory.push({ role: 'user', content: msg });
+
+  const btn = document.getElementById('chat-send-btn');
+  btn.disabled = true;
+  document.getElementById('chat-typing').classList.add('active');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: CONTEXT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Erro ao processar resposta.';
+    chatHistory.push({ role: 'assistant', content: reply });
+    document.getElementById('chat-typing').classList.remove('active');
+    appendMsg('ai', reply);
+  } catch(e) {
+    document.getElementById('chat-typing').classList.remove('active');
+    appendMsg('ai', 'Erro de conexão. Verifique sua rede e tente novamente.');
+  }
+  btn.disabled = false;
+}
+
+function appendMsg(role, text) {
+  const box = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg' + (role === 'user' ? ' user' : '');
+  const formatted = text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+  div.innerHTML = `<div class="msg-avatar ${role}">${role === 'user' ? 'Vc' : 'AI'}</div><div class="msg-bubble">${formatted}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function askSugg(q) {
+  document.getElementById('chat-input').value = q;
+  sendMsg();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+</script>
+</body>
+</html>
